@@ -104,8 +104,8 @@ pub fn Mixer(comptime Sink: type) type {
         pub const sample_format: SampleFormat = Device.sample_format;
 
         // -- Per-instantiation state ----------------------------------
-        var sounds: [MAX_SOUNDS]SoundSlot = [_]SoundSlot{.{}} ** MAX_SOUNDS;
-        var music_slots: [MAX_MUSIC]MusicSlot = [_]MusicSlot{.{}} ** MAX_MUSIC;
+        var sounds: [MAX_SOUNDS]SoundSlot = @splat(.{});
+        var music_slots: [MAX_MUSIC]MusicSlot = @splat(.{});
         var next_sound_id: u32 = 1;
         var next_music_id: u32 = 1;
         var master_volume: f32 = 1.0;
@@ -118,7 +118,7 @@ pub fn Mixer(comptime Sink: type) type {
         fn pcmAllocator() std.mem.Allocator {
             if (allocator) |value| return value;
             const builtin = @import("builtin");
-            if (comptime builtin.cpu.arch.isWasm() and !builtin.single_threaded)
+            if (comptime builtin.target.cpu.arch.isWasm() and !builtin.single_threaded)
                 @panic("Threaded WebAssembly audio requires Mixer.init(allocator)");
             return std.heap.page_allocator;
         }
@@ -667,8 +667,8 @@ pub fn Mixer(comptime Sink: type) type {
         /// Reset all slot state (for tests). NOT part of the public runtime
         /// API — backends never call this.
         pub fn resetForTest() void {
-            sounds = [_]SoundSlot{.{}} ** MAX_SOUNDS;
-            music_slots = [_]MusicSlot{.{}} ** MAX_MUSIC;
+            sounds = @splat(.{});
+            music_slots = @splat(.{});
             next_sound_id = 1;
             next_music_id = 1;
             master_volume = 1.0;

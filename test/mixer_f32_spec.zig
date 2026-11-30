@@ -60,7 +60,7 @@ test "loadSoundFromMemory decodes a WAV and plays it through the f32 mixer" {
     try testing.expect(id != 0);
     MF.playSound(id);
 
-    var out = [_]f32{0} ** 4;
+    var out: [4]f32 = @splat(0);
     MF.mixF32(&out, 2);
     try expectClose(100.0 / 32768.0, out[0]);
     try expectClose(100.0 / 32768.0, out[1]);
@@ -86,7 +86,7 @@ test "full-scale i16 maps to +/-1.0 in f32" {
 
     const id_min = MF.loadSoundFromMemory(w_min);
     MF.playSound(id_min);
-    var out = [_]f32{0} ** 2;
+    var out: [2]f32 = @splat(0);
     MF.mixF32(&out, 2);
     try expectClose(-1.0, out[0]);
     try expectClose(-1.0, out[1]);
@@ -95,7 +95,7 @@ test "full-scale i16 maps to +/-1.0 in f32" {
     MF.stopSound(id_min);
     const id_max = MF.loadSoundFromMemory(w_max);
     MF.playSound(id_max);
-    out = [_]f32{0} ** 2;
+    out = @splat(0);
     MF.mixF32(&out, 2);
     try expectClose(32767.0 / 32768.0, out[0]);
     try testing.expect(out[0] < 1.0); // strictly below +1.0
@@ -114,7 +114,7 @@ test "summed f32 voices clamp to the +1.0 ceiling" {
     MF.playSound(MF.loadSoundFromMemory(w1));
     MF.playSound(MF.loadSoundFromMemory(w2));
 
-    var out = [_]f32{0} ** 2;
+    var out: [2]f32 = @splat(0);
     MF.mixF32(&out, 2);
     try testing.expectEqual(@as(f32, 1.0), out[0]);
     try testing.expectEqual(@as(f32, 1.0), out[1]);
@@ -132,7 +132,7 @@ test "summed f32 voices clamp to the -1.0 floor" {
     MF.playSound(MF.loadSoundFromMemory(n1));
     MF.playSound(MF.loadSoundFromMemory(n2));
 
-    var out = [_]f32{0} ** 2;
+    var out: [2]f32 = @splat(0);
     MF.mixF32(&out, 2);
     try testing.expectEqual(@as(f32, -1.0), out[0]);
     try testing.expectEqual(@as(f32, -1.0), out[1]);
@@ -155,7 +155,7 @@ test "mixing N f32 voices sums per-sample" {
     defer testing.allocator.free(w3);
     inline for (.{ w1, w2, w3 }) |w| MF.playSound(MF.loadSoundFromMemory(w));
 
-    var out = [_]f32{0} ** 2;
+    var out: [2]f32 = @splat(0);
     MF.mixF32(&out, 2);
     try expectClose(6000.0 / 32768.0, out[0]);
     try expectClose(6000.0 / 32768.0, out[1]);
@@ -173,7 +173,7 @@ test "per-slot + master volume scale the f32 mix" {
     MF.setVolume(0.5); //                       * 0.5
     MF.playSound(id);
 
-    var out = [_]f32{0} ** 2;
+    var out: [2]f32 = @splat(0);
     MF.mixF32(&out, 2);
     try expectClose((10000.0 / 32768.0) * 0.25, out[0]);
     try expectClose((10000.0 / 32768.0) * 0.25, out[1]);
@@ -191,7 +191,7 @@ test "stereo source keeps its channels separate in f32" {
     defer testing.allocator.free(w);
     MF.playSound(MF.loadSoundFromMemory(w));
 
-    var out = [_]f32{0} ** 2;
+    var out: [2]f32 = @splat(0);
     MF.mixF32(&out, 2);
     try expectClose(8000.0 / 32768.0, out[0]);
     try expectClose(-8000.0 / 32768.0, out[1]);
@@ -207,7 +207,7 @@ test "f32 music loops from a 1-frame source" {
     const music = MF.loadMusicFromMemory(w);
     MF.playMusic(music);
 
-    var out = [_]f32{0} ** 6; // 3 stereo frames from a 1-frame loop
+    var out: [6]f32 = @splat(0); // 3 stereo frames from a 1-frame loop
     MF.mixF32(&out, 2);
     for (out) |s| try expectClose(0.125, s);
     try testing.expect(MF.isMusicPlaying(music));
@@ -241,7 +241,7 @@ test "the i16 path is untouched: i16 sink still mixes to i16 unchanged" {
     const id = MI.loadSoundFromMemory(w);
     MI.playSound(id);
 
-    var out = [_]i16{0} ** 4;
+    var out: [4]i16 = @splat(0);
     MI.mix(&out, 2);
     try testing.expectEqual(@as(i16, 100), out[0]);
     try testing.expectEqual(@as(i16, 100), out[1]);
@@ -269,7 +269,7 @@ test "f32 mix preserves inter-voice headroom" {
     MF.playSound(MF.loadSoundFromMemory(wp));
     MF.playSound(MF.loadSoundFromMemory(wn));
 
-    var out = [_]f32{0} ** 2;
+    var out: [2]f32 = @splat(0);
     MF.mixF32(&out, 2);
     try expectClose(0.7, out[0]);
     try expectClose(0.7, out[1]);

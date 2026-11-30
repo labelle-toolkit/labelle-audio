@@ -242,7 +242,7 @@ test "decode rejects non-WAVE format" {
 }
 
 test "decode regression for #12: chunk_size that overflows usize returns error" {
-    var buf = [_]u8{0} ** 20;
+    var buf: [20]u8 = @splat(0);
     @memcpy(buf[0..4], "RIFF");
     buf[4] = 0x10;
     @memcpy(buf[8..12], "WAVE");
@@ -257,7 +257,7 @@ test "decode regression for #12: chunk_size that overflows usize returns error" 
 }
 
 test "decode rejects a truncated fmt chunk" {
-    var buf = [_]u8{0} ** 20;
+    var buf: [20]u8 = @splat(0);
     @memcpy(buf[0..4], "RIFF");
     buf[4] = 0x10;
     @memcpy(buf[8..12], "WAVE");
@@ -285,7 +285,7 @@ test "decode tolerates a truncated data chunk (clamps to available bytes)" {
 }
 
 test "decode rejects missing fmt chunk" {
-    var buf = [_]u8{0} ** 20;
+    var buf: [20]u8 = @splat(0);
     @memcpy(buf[0..4], "RIFF");
     buf[4] = 0x08;
     @memcpy(buf[8..12], "WAVE");

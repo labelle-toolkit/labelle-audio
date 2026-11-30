@@ -46,3 +46,9 @@ Only this module compiles C; the base `labelle-audio` mixer stays pure Zig.
 | `src/dr_mp3.h` | [dr_mp3](https://github.com/mackron/dr_libs) v0.7.4 (based on [minimp3](https://github.com/lieff/minimp3)) | public domain (Unlicense) or MIT-0; minimp3 is CC0 |
 
 Both are vendored unmodified with their licence text at the end of the file.
+
+The Zig bindings for the two C APIs (`src/stb_vorbis_decl.h`, `src/dr_mp3.h`)
+are generated at build time by the
+[translate-c](https://codeberg.org/ziglang/translate-c) package (MIT), a
+build-only dependency: Zig 0.17 removed `@cImport`. `build.zig` wires them
+onto the decode module as the `stb_vorbis_c` and `dr_mp3_c` imports.
