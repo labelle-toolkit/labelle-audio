@@ -9,8 +9,8 @@
         // build.zig's conformance test) so the mixer can never drift from the
         // interface backends adapt to.
         .labelle_core = .{
-            .url = "https://github.com/labelle-toolkit/labelle-core/archive/refs/tags/v1.19.0.tar.gz",
-            .hash = "labelle_core-1.19.0-OauRcOukBADj0bh6GI5MX_vmI8gLJUbIEutPyGXnaLWC",
+            .url = "https://github.com/labelle-toolkit/labelle-core/archive/refs/tags/v3.0.0.tar.gz",
+            .hash = "labelle_core-3.0.0-OauRcEe0BwC1BFH2V78iHixmFD8WIoyqWA_-DlkjsXIO",
         },
         // zspec drives the BDD-style `spec` step (the toolkit convention).
         .zspec = .{
