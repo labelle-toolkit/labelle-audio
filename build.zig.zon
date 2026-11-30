@@ -2,7 +2,7 @@
     .fingerprint = 0xd0a63a2160660441,
     .name = .labelle_audio,
     .version = "0.6.0",
-    .minimum_zig_version = "0.16.0",
+    .minimum_zig_version = "0.17.1",
     .dependencies = .{
         // labelle-core supplies the `AudioInterface(Impl)` playback contract.
         // The shared `Mixer(Sink)` is comptime-checked against it (see
@@ -26,6 +26,13 @@
             .url = "git+https://github.com/emscripten-core/emsdk#4.0.9",
             .hash = "N-V-__8AAJl1DwBezhYo_VE6f53mPVm00R-Fk28NPW7P14EQ",
             .lazy = true,
+        },
+        // translate-c: Zig bindings for `src/stb_vorbis_decl.h` and
+        // `src/dr_mp3.h` (`@cImport` is gone in Zig 0.17). Same url+hash as
+        // labelle-bgfx, so a build graph with both holds one copy.
+        .translate_c = .{
+            .url = "git+https://codeberg.org/ziglang/translate-c?ref=zig-0.17.x#cfac21f3199b2b02ce3fd7db652aa456421fe4ab",
+            .hash = "translate_c-2.0.2-Q_BUWvBNBwDnyehSiuAJmdFcMYHYGA-Jc3KiYdrV2Dqx",
         },
     },
     .paths = .{

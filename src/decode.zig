@@ -24,10 +24,11 @@
 //!
 //! MP3 is decoded by the vendored single-file `dr_mp3` (v0.7.4, mackron/dr_libs,
 //! public domain / MIT-0; based on minimp3). `src/dr_mp3.c` is the one C TU
-//! that defines `DR_MP3_IMPLEMENTATION`; this file `@cInclude`s the same
-//! header without it, so only the prototypes are seen here (the stb_vorbis
-//! decl-header trick, without needing a hand-rolled header: dr_mp3 already
-//! separates its API from its implementation). dr_mp3 reads the LAME/Xing
+//! that defines `DR_MP3_IMPLEMENTATION`; this file imports `dr_mp3_c`, the
+//! build's translation of the same header without it, so only the prototypes
+//! are seen here (the stb_vorbis decl-header trick, without needing a
+//! hand-rolled header: dr_mp3 already separates its API from its
+//! implementation). dr_mp3 reads the LAME/Xing
 //! header, so encoder delay and padding are trimmed and the frame count
 //! matches the source.
 //!
@@ -46,12 +47,16 @@
 //!
 //! `stb_vorbis.c` is single-file: the .c IS both the API and the
 //! implementation. We feed the .c to the build as a C source (its TU defines
-//! every `stb_vorbis_*` symbol). On the Zig side we must NOT
-//! `@cInclude("stb_vorbis.c")` — that would compile the implementation a
-//! SECOND time into the Zig binary and collide with the C TU on every symbol
-//! at link time. Instead we `@cInclude("stb_vorbis_decl.h")`, a hand-rolled
-//! header carrying only the prototypes for the handful of functions we call,
-//! so the impl stays in exactly one translation unit.
+//! every `stb_vorbis_*` symbol). On the Zig side we must NOT translate
+//! `stb_vorbis.c` itself — that would compile the implementation a SECOND
+//! time into the Zig binary and collide with the C TU on every symbol at link
+//! time. Instead the build translates `stb_vorbis_decl.h`, a hand-rolled
+//! header carrying only the prototypes for the handful of functions we call
+//! (the `stb_vorbis_c` import), so the impl stays in exactly one translation
+//! unit.
+//!
+//! Zig 0.17 removed `@cImport`: both headers are translated by `build.zig`
+//! with the `translate_c` package (`addCBindings`) and imported by name.
 //!
 //! ## Overflow-safe casting discipline
 //!
@@ -120,20 +125,17 @@ pub const ResampleError = error{
 
 // stb_vorbis is single-file (the .c IS the API + implementation). We pull
 // just the prototypes for the handful of decode functions we call through a
-// hand-rolled header — `@cInclude("stb_vorbis.c")` would compile the impl a
+// hand-rolled header — translating `stb_vorbis.c` would compile the impl a
 // second time and collide with the C-source-side TU on every `stb_vorbis_*`
-// symbol at link time. See `stb_vorbis_decl.h` and the build.zig wiring.
-const stbv = @cImport({
-    @cInclude("stb_vorbis_decl.h");
-});
+// symbol at link time. See `stb_vorbis_decl.h` and the build.zig wiring
+// (`stb_vorbis_c` is that header, translated by the build).
+const stbv = @import("stb_vorbis_c");
 
 // dr_mp3's header WITHOUT `DR_MP3_IMPLEMENTATION`: prototypes only. The
-// implementation is compiled once, in `src/dr_mp3.c`. `DR_MP3_NO_STDIO` must
-// match that TU (we only decode from memory).
-const drmp3 = @cImport({
-    @cDefine("DR_MP3_NO_STDIO", "1");
-    @cInclude("dr_mp3.h");
-});
+// implementation is compiled once, in `src/dr_mp3.c`. The build translates
+// the header with `DR_MP3_NO_STDIO`, which must match that TU (we only decode
+// from memory).
+const drmp3 = @import("dr_mp3_c");
 
 /// Pure CPU decode — worker-thread safe (touches only the input bytes and the
 /// allocator-owned PCM buffer).
@@ -404,8 +406,8 @@ test "decodeAudio surfaces wav parse errors (malformed wav, no panic)" {
 
 test "decodeOgg rejects malformed ogg gracefully (links stb_vorbis, no panic)" {
     // Not a valid OGG bitstream — stb_vorbis_open_memory returns null. This
-    // also proves the stb_vorbis symbols are wired + linked (the cImport decl
-    // header + the C source TU resolve).
+    // also proves the stb_vorbis symbols are wired + linked (the translated
+    // decl header + the C source TU resolve).
     const junk = "OggS\x00\x02not-a-real-vorbis-stream-just-enough-bytes";
     try testing.expectError(
         DecodeError.AudioDecodeFailed,

@@ -4,11 +4,12 @@
 //
 // dr_mp3 is single-file: the header carries the implementation behind
 // DR_MP3_IMPLEMENTATION. Defining it HERE, in exactly one C TU, keeps every
-// `drmp3_*` symbol defined once. The Zig side (`decode.zig`) `@cInclude`s the
-// same header WITHOUT the implementation macro, so it sees only the prototypes.
+// `drmp3_*` symbol defined once. The Zig side (`decode.zig`) imports the
+// build's translation of the same header WITHOUT the implementation macro
+// (`dr_mp3_c`, build.zig), so it sees only the prototypes.
 //
 // DR_MP3_NO_STDIO: we only decode from memory; leave out the file API (and its
-// <stdio.h> dependency). Must match the define on the Zig cImport side.
+// <stdio.h> dependency). Must match the macro build.zig gives that translation.
 #define DR_MP3_NO_STDIO
 #define DR_MP3_IMPLEMENTATION
 #include "dr_mp3.h"
