@@ -161,7 +161,7 @@ pub fn ensureSysroot(b: *std.Build, ext: External) void {
     if (ext.sysroot_ready) return;
     const builtin = @import("builtin");
     const io = b.graph.io;
-    const embuilder = toolPath(b.allocator, ext.root, embuilderName(builtin.os.tag)) catch @panic("OOM");
+    const embuilder = toolPath(b.allocator, ext.root, embuilderName(builtin.target.os.tag)) catch @panic("OOM");
     var env = b.graph.environ_map.clone(b.allocator) catch @panic("OOM");
     env.put("EM_CONFIG", join(b.allocator, ext.root, &.{".emscripten"}) catch @panic("OOM")) catch @panic("OOM");
     const argv = [_][]const u8{ embuilder, "build", "sysroot" };
