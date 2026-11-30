@@ -73,7 +73,7 @@ test "loadSoundFromMemory decodes a WAV and plays it through the mixer" {
     try testing.expect(M.isSoundPlaying(id));
 
     // 2 mono frames -> stereo: each sample duplicated L=R.
-    var out = [_]i16{0} ** 4;
+    var out: [4]i16 = @splat(0);
     M.mix(&out, 2);
     try testing.expectEqual(@as(i16, 100), out[0]);
     try testing.expectEqual(@as(i16, 100), out[1]);
@@ -97,7 +97,7 @@ test "music loops; sound does not" {
     M.playMusic(music);
 
     // 3 stereo frames from a 1-frame looping source -> all 50.
-    var out = [_]i16{0} ** 6;
+    var out: [6]i16 = @splat(0);
     M.mix(&out, 2);
     for (out) |s| try testing.expectEqual(@as(i16, 50), s);
     try testing.expect(M.isMusicPlaying(music)); // still looping
@@ -124,7 +124,7 @@ test "mixing N voices sums per-sample" {
         M.playSound(id);
     }
 
-    var out = [_]i16{0} ** 2;
+    var out: [2]i16 = @splat(0);
     M.mix(&out, 2);
     try testing.expectEqual(@as(i16, 6000), out[0]);
     try testing.expectEqual(@as(i16, 6000), out[1]);
@@ -143,7 +143,7 @@ test "summed voices clamp to the i16 ceiling" {
     M.playSound(M.loadSoundFromMemory(w1));
     M.playSound(M.loadSoundFromMemory(w2));
 
-    var out = [_]i16{0} ** 2;
+    var out: [2]i16 = @splat(0);
     M.mix(&out, 2);
     try testing.expectEqual(@as(i16, 32767), out[0]);
     try testing.expectEqual(@as(i16, 32767), out[1]);
@@ -161,7 +161,7 @@ test "negative voices clamp to the i16 floor" {
     M.playSound(M.loadSoundFromMemory(w1));
     M.playSound(M.loadSoundFromMemory(w2));
 
-    var out = [_]i16{0} ** 2;
+    var out: [2]i16 = @splat(0);
     M.mix(&out, 2);
     try testing.expectEqual(@as(i16, -32768), out[0]);
     try testing.expectEqual(@as(i16, -32768), out[1]);
@@ -179,7 +179,7 @@ test "per-slot volume scales a voice; master volume scales the mix" {
     M.setVolume(0.5); //         * 0.5 = 250
     M.playSound(id);
 
-    var out = [_]i16{0} ** 2;
+    var out: [2]i16 = @splat(0);
     M.mix(&out, 2);
     try testing.expectEqual(@as(i16, 250), out[0]);
     try testing.expectEqual(@as(i16, 250), out[1]);
@@ -198,7 +198,7 @@ test "stereo source keeps its channels separate" {
     defer testing.allocator.free(w);
 
     M.playSound(M.loadSoundFromMemory(w));
-    var out = [_]i16{0} ** 2;
+    var out: [2]i16 = @splat(0);
     M.mix(&out, 2);
     try testing.expectEqual(@as(i16, 111), out[0]);
     try testing.expectEqual(@as(i16, 222), out[1]);
@@ -255,7 +255,7 @@ test "unload while playing detaches the slot then frees (no UAF on next mix)" {
     // A mix after unload must NOT read the freed (poisoned) buffer. Slot was
     // detached, so the mixer skips it -> output stays silent. If the slot
     // still pointed at freed PCM we'd read 0xDEDE bytes here.
-    var out = [_]i16{0} ** 2;
+    var out: [2]i16 = @splat(0);
     M.mix(&out, 2);
     try testing.expectEqual(@as(i16, 0), out[0]);
     try testing.expectEqual(@as(i16, 0), out[1]);
