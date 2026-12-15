@@ -69,9 +69,10 @@ pub fn build(b: *std.Build) void {
     // The OPT-IN multi-format decoder module (issue #391). Carries the
     // `stb_vorbis` C source so the shared `decodeAudio` can decode OGG, and the
     // vendored `dr_mp3` (labelle-bgfx#213) for MP3, plus a resampler; the
-    // base `labelle-audio` module above stays C-free. Only backends that need
-    // OGG (raylib) depend on this — bgfx / wgpu consume just the
-    // pure-Zig mixer and never compile stb_vorbis.
+    // base `labelle-audio` module above stays C-free. Only backends that
+    // decode audio in-process depend on this: raylib, bgfx (desktop) and
+    // wgpu. A backend that needs only the pure-Zig mixer imports
+    // `labelle-audio` alone and never compiles stb_vorbis.
     //
     // stb_vorbis.c is single-file: the .c IS the API + implementation, so we
     // compile it directly as a C source. The Zig side imports `stb_vorbis_c`,

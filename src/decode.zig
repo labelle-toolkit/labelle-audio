@@ -9,11 +9,13 @@
 //!
 //! ## Module split — why this lives apart from `labelle-audio`
 //!
-//! The mixer (`mixer.zig` / `wav.zig`) is pure Zig and stays that way: bgfx
-//! and wgpu consume the mixer and must NOT be forced to compile
+//! The mixer (`mixer.zig` / `wav.zig`) is pure Zig and stays that way: a
+//! consumer that needs only the mixer must NOT be forced to compile
 //! `stb_vorbis.c`. So the C dependency is OPT-IN — `decode.zig` + the
 //! `stb_vorbis` TU live in a SEPARATE Zig module (`labelle-audio-decode`,
-//! `build.zig`) that only the OGG-needing backends (raylib) import.
+//! `build.zig`) that only the backends that decode in-process import:
+//! raylib, bgfx (desktop only: on Android and wasm the platform decodes)
+//! and wgpu.
 //! The base `labelle-audio` module never pulls a C source.
 //!
 //! WAV decoding is delegated to the existing pure-Zig overflow-safe
