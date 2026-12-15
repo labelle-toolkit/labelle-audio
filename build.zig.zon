@@ -21,7 +21,7 @@
         // sysroot include path so stb_vorbis.c finds <stdio.h> when compiled
         // for the web. `lazy` so native builds never fetch it, and a wasm
         // build with a valid `EMSDK` doesn't either (emsdk_source.zig). Same url+hash
-        // raylib/sokol already pin, so the build graph dedupes it to one copy.
+        // raylib already pins, so the build graph dedupes it to one copy.
         .emsdk = .{
             .url = "git+https://github.com/emscripten-core/emsdk#4.0.9",
             .hash = "N-V-__8AAJl1DwBezhYo_VE6f53mPVm00R-Fk28NPW7P14EQ",

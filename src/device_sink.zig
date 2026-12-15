@@ -6,7 +6,7 @@
 //! owns the OS audio device. This split is exactly bgfx's `device_backend`
 //! seam (`audio_device.zig` = miniaudio on desktop, `audio_device_android.zig`
 //! = AAudio), lifted into a formal comptime contract so every future provider
-//! (miniaudio, AAudio, sokol-audio, a CoreAudio sink, …) satisfies one ABI.
+//! (miniaudio, AAudio, a CoreAudio sink, …) satisfies one ABI.
 //!
 //! Mirrors `labelle-core/src/backend_contract.zig`'s render-contract style:
 //! `missingDeviceSinkDecls` (pure comptime probe) + `assertDeviceSink`
@@ -36,9 +36,9 @@ const std = @import("std");
 /// declares `pub const sample_format = .f32` instead receives `MixCallbackF32`.
 pub const MixCallback = *const fn (out: []i16, channels: u8) void;
 
-/// f32 variant of the fill callback — the sokol-audio path. `sokol_audio.h`'s
-/// stream callback hands the app a `[*]f32` buffer it must fill in normalized
-/// `[-1.0, 1.0]` interleaved samples; a sink that wraps it declares
+/// f32 variant of the fill callback, for audio APIs whose stream callback
+/// hands the app a `[*]f32` buffer it must fill in normalized
+/// `[-1.0, 1.0]` interleaved samples; a sink that wraps one declares
 /// `pub const sample_format: SampleFormat = .f32` and receives this signature.
 /// Same `out.len == frames * channels` invariant; same mono-expand contract.
 pub const MixCallbackF32 = *const fn (out: []f32, channels: u8) void;
@@ -118,7 +118,7 @@ pub fn DeviceSink(comptime Impl: type) type {
         pub const Implementation = Impl;
 
         /// The output sample format this sink renders in — `.i16` (default) or
-        /// `.f32` (sokol-audio). Drives which `mix` thunk `Mixer` wires up.
+        /// `.f32`. Drives which `mix` thunk `Mixer` wires up.
         pub const sample_format: SampleFormat = sampleFormatOf(Impl);
 
         /// The callback signature this sink's `ensureStarted` takes, resolved
@@ -192,10 +192,10 @@ pub const NullSink = struct {
 };
 
 /// f32 counterpart of `NullSink` — the headless reference sink for the **f32
-/// output path** (the sokol-audio shape). Identical to `NullSink` except it
+/// output path**. Identical to `NullSink` except it
 /// declares `sample_format = .f32`, so `Mixer(NullSinkF32)` renders the mix
 /// into f32 and `ensureStarted` takes a `MixCallbackF32`. Two uses: testing
-/// the f32 mix without a speaker, and acting as the template a real sokol sink
+/// the f32 mix without a speaker, and acting as the template a real f32 sink
 /// follows (`ensureStarted(f32 cb)` / `stop` / `framesMixed`, plus
 /// `sample_format`). Single-threaded by construction — no device thread.
 pub const NullSinkF32 = struct {
