@@ -1,4 +1,4 @@
-//! Regression guard for the sokol case (#391): a backend that needs BOTH the
+//! Regression guard for the mixer+OGG case (#391): a backend that needs BOTH the
 //! shared mixer (`labelle-audio`) AND the OGG decoder (`labelle-audio-decode`)
 //! imports both into ONE Compile. v0.4.0 shipped with `decode.zig` PATH-importing
 //! `wav.zig`, which re-rooted the shared files into the decode module, so this

@@ -1,6 +1,6 @@
 //! Shared multi-format audio decoder for `labelle-audio` — issue #391.
 //!
-//! Today the sokol and raylib backends each ship an IDENTICAL
+//! The OGG-needing backends each shipped an IDENTICAL
 //! `decodeAudio(file_type, data, allocator)` that handles WAV (via the
 //! `dr_wav` C lib) and OGG (via `stb_vorbis` C) — pure copy-paste, plus a
 //! duplicated copy of the C sources. This module is the single shared
@@ -13,7 +13,7 @@
 //! and wgpu consume the mixer and must NOT be forced to compile
 //! `stb_vorbis.c`. So the C dependency is OPT-IN — `decode.zig` + the
 //! `stb_vorbis` TU live in a SEPARATE Zig module (`labelle-audio-decode`,
-//! `build.zig`) that only the OGG-needing backends (sokol, raylib) import.
+//! `build.zig`) that only the OGG-needing backends (raylib) import.
 //! The base `labelle-audio` module never pulls a C source.
 //!
 //! WAV decoding is delegated to the existing pure-Zig overflow-safe
@@ -72,8 +72,8 @@ const std = @import("std");
 // Reach `wav` (and `DecodedAudio`) through the BASE module BY NAME — NOT a path
 // import of wav.zig. A path import would re-root wav.zig (and its own import,
 // backend.zig) into this decode module, so a consumer that imports both
-// `labelle-audio` (mixer) and `labelle-audio-decode` (OGG) in one Compile — e.g.
-// sokol — would hit "file exists in modules 'labelle-audio' and
+// `labelle-audio` (mixer) and `labelle-audio-decode` (OGG) in one Compile
+// would hit "file exists in modules 'labelle-audio' and
 // 'labelle-audio-decode'". By-name keeps every shared file rooted in the base.
 const wav = @import("labelle-audio").wav;
 

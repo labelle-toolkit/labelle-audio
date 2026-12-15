@@ -23,7 +23,7 @@ pub const device_sink = @import("device_sink.zig");
 pub const mixer = @import("mixer.zig");
 
 /// Pluggable audio device-sink contract + the `NullSink` reference impls.
-/// `NullSink` is the i16 reference sink; `NullSinkF32` the f32 one (sokol path).
+/// `NullSink` is the i16 reference sink; `NullSinkF32` the f32 one.
 pub const DeviceSink = device_sink.DeviceSink;
 pub const NullSink = device_sink.NullSink;
 pub const NullSinkF32 = device_sink.NullSinkF32;

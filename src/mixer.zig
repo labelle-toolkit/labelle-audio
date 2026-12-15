@@ -28,7 +28,7 @@
 //! `sample_format` (`device_sink.SampleFormat`):
 //!   * `.i16` (default, absent decl) — the original bgfx path. `mix(out: []i16)`
 //!     sums in f32 and clamps to i16. 100% unchanged.
-//!   * `.f32` (sokol-audio) — `mixF32(out: []f32)` sums in f32 and writes
+//!   * `.f32` — `mixF32(out: []f32)` sums in f32 and writes
 //!     normalized `[-1.0, 1.0]` samples directly. i16 PCM → f32 is
 //!     `sample / 32768.0`; the per-source/master volume and N-voice sum happen
 //!     in f32, then a single clamp to `[-1, 1]` at the boundary — so the f32
@@ -564,7 +564,7 @@ pub fn Mixer(comptime Sink: type) type {
             position.* = pos;
         }
 
-        // -- The mixer: f32 output path (sokol-audio) -----------------
+        // -- The mixer: f32 output path -------------------------------
         //
         // Structurally identical to the i16 path above; the only differences
         // are the output element type (`[]f32`) and the per-sample conversion
@@ -573,7 +573,7 @@ pub fn Mixer(comptime Sink: type) type {
         // stays byte-for-byte unchanged (bgfx depends on it).
 
         /// Thunk matching `device_sink.MixCallbackF32` — an f32 device thread
-        /// (sokol-audio) calls this; it forwards to `mixF32`.
+        /// calls this; it forwards to `mixF32`.
         fn mixThunkF32(out: []f32, channels: u8) void {
             mixF32(out, channels);
         }
@@ -581,7 +581,7 @@ pub fn Mixer(comptime Sink: type) type {
         /// Mix all active sounds and music into the interleaved **f32** `out`
         /// buffer (`out.len == frames * channels`), writing normalized
         /// `[-1.0, 1.0]` samples. The f32 counterpart of `mix`, for sinks that
-        /// declare `sample_format = .f32` (sokol-audio's f32 stream callback).
+        /// declare `sample_format = .f32` (an f32 stream callback).
         /// Same slot lock, same stereo-only constraint, same advance/loop
         /// semantics — only the output type and conversion differ.
         pub fn mixF32(out: []f32, channels: u8) void {

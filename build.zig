@@ -70,7 +70,7 @@ pub fn build(b: *std.Build) void {
     // `stb_vorbis` C source so the shared `decodeAudio` can decode OGG, and the
     // vendored `dr_mp3` (labelle-bgfx#213) for MP3, plus a resampler; the
     // base `labelle-audio` module above stays C-free. Only backends that need
-    // OGG (sokol, raylib) depend on this — bgfx / wgpu consume just the
+    // OGG (raylib) depend on this — bgfx / wgpu consume just the
     // pure-Zig mixer and never compile stb_vorbis.
     //
     // stb_vorbis.c is single-file: the .c IS the API + implementation, so we
@@ -91,7 +91,7 @@ pub fn build(b: *std.Build) void {
         // `labelle-audio` and `labelle-audio-decode` in one Compile: every shared
         // file (wav.zig, backend.zig) is rooted in exactly ONE module — the base —
         // and decode references it by name. A path import re-roots those files
-        // into the decode module too → "file exists in two modules" (the sokol
+        // into the decode module too → "file exists in two modules" (the
         // mixer+OGG case).
         .imports = &.{
             .{ .name = "labelle-audio", .module = audio_module },
@@ -153,7 +153,7 @@ pub fn build(b: *std.Build) void {
     addDecoderC(b, decode_tests.root_module, target, optimize, emscripten_sysroot);
 
     // Regression guard (#391): import BOTH the base mixer module AND the OGG
-    // decode module into ONE Compile — the sokol case that v0.4.0 couldn't build.
+    // decode module into ONE Compile — the mixer+OGG case v0.4.0 couldn't build.
     const both_modules_test = b.addTest(.{
         .root_module = b.createModule(.{
             .root_source_file = b.path("test/both_modules_test.zig"),
@@ -244,7 +244,7 @@ pub fn build(b: *std.Build) void {
     });
     const run_mixer_spec = b.addRunArtifact(mixer_spec);
 
-    // The f32 output-path specs (sokol-audio shape) — `Mixer(NullSinkF32)` /
+    // The f32 output-path specs — `Mixer(NullSinkF32)` /
     // `mixF32`. Separate module from the i16 specs so each stays focused.
     const mixer_f32_spec = b.addTest(.{
         .root_module = b.createModule(.{

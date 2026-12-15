@@ -1,5 +1,5 @@
-//! Behavioral specs for the mixer's **f32 output path** — the sokol-audio
-//! shape. Driven by the zspec runner via the `spec` build step. Mirrors the
+//! Behavioral specs for the mixer's **f32 output path** (for sinks whose
+//! device callback takes `[]f32`). Driven by the zspec runner via the `spec` build step. Mirrors the
 //! i16 specs in `mixer_spec.zig` but exercises `Mixer(NullSinkF32)` /
 //! `mixF32(out: []f32)`: decode -> f32 mix, the i16 -> f32 conversion
 //! (full-scale i16 -> +/-1.0, clamping), N-voice f32 summing, and a guard that

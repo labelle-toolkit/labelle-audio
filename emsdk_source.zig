@@ -37,7 +37,7 @@
 //!
 //! This file is the ONE rule shared by every package that compiles C/C++ for
 //! wasm32-emscripten, as identical copies: labelle-bgfx `emsdk_source.zig`,
-//! labelle-imgui `bridges/{bgfx,sokol}/emsdk_source.zig` and labelle-audio
+//! labelle-imgui `bridges/bgfx/emsdk_source.zig` and labelle-audio
 //! `emsdk_source.zig`. Change them together.
 //!
 //! `resolve` is std-only and pure (the filesystem is injected), so the
