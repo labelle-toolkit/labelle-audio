@@ -14,8 +14,7 @@
 //! `stb_vorbis.c`. So the C dependency is OPT-IN — `decode.zig` + the
 //! `stb_vorbis` TU live in a SEPARATE Zig module (`labelle-audio-decode`,
 //! `build.zig`) that only the backends that decode in-process import:
-//! raylib, bgfx (desktop only: on Android and wasm the platform decodes)
-//! and wgpu.
+//! bgfx (desktop only: on Android and wasm the platform decodes) and wgpu.
 //! The base `labelle-audio` module never pulls a C source.
 //!
 //! WAV decoding is delegated to the existing pure-Zig overflow-safe
