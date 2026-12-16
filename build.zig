@@ -70,7 +70,8 @@ pub fn build(b: *std.Build) void {
     // `stb_vorbis` C source so the shared `decodeAudio` can decode OGG, and the
     // vendored `dr_mp3` (labelle-bgfx#213) for MP3, plus a resampler; the
     // base `labelle-audio` module above stays C-free. Only backends that
-    // decode audio in-process depend on this: bgfx (desktop) and wgpu. A backend that needs only the pure-Zig mixer imports
+    // decode audio in-process depend on this: bgfx (desktop) and wgpu. A
+    // backend that needs only the pure-Zig mixer imports
     // `labelle-audio` alone and never compiles stb_vorbis.
     //
     // stb_vorbis.c is single-file: the .c IS the API + implementation, so we
