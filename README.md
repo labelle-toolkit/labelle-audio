@@ -2,7 +2,7 @@
 
 Decoder-side audio backend traits for the labelle-toolkit. Defines a
 comptime-validated `Backend(Impl)` wrapper and a `DecodedAudio` POD that
-concrete decoder backends (raylib-audio, miniaudio, …)
+concrete decoder backends (miniaudio, …)
 implement; `labelle-assembler` adapts the result to `labelle-engine`'s
 `AudioBackend` struct at codegen time. This is the audio sibling of
 [labelle-gfx](https://github.com/labelle-toolkit/labelle-gfx)'s image and
