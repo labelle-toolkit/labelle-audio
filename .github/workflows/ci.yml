@@ -37,7 +37,9 @@ jobs:
       - name: Fetch the packages that are missing
         run: |
           set -euo pipefail
+          shopt -s nullglob
           export ZIG_GLOBAL_CACHE_DIR="$PWD/.zig-cache"
+          mkdir -p .zig-cache/p
           for attempt in 1 2 3; do
             if zig build --fetch=all; then break; fi
             if [ "$attempt" = 3 ]; then echo "FAIL: could not fetch the packages"; exit 1; fi
