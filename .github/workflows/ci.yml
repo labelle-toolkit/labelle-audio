@@ -22,6 +22,37 @@ jobs:
         with:
           version: 0.17.1
 
+      # The packages in build.zig.zon, as Zig keeps them (`p/<hash>.tar.gz`).
+      # One comes from Codeberg, which is sometimes down. Saved on main, so
+      # every pull request can read them; a new package is tried three times.
+      # Same idea as labelle-bgfx#349, which needs a job of its own for it.
+      - name: Cache the Zig packages
+        uses: actions/cache@v4
+        with:
+          path: .zig-cache/p
+          key: zig-packages-${{ hashFiles('build.zig.zon') }}
+          restore-keys: |
+            zig-packages-
+
+      - name: Fetch the packages that are missing
+        run: |
+          set -euo pipefail
+          export ZIG_GLOBAL_CACHE_DIR="$PWD/.zig-cache"
+          for attempt in 1 2 3; do
+            if zig build --fetch=all; then break; fi
+            if [ "$attempt" = 3 ]; then echo "FAIL: could not fetch the packages"; exit 1; fi
+            sleep 20
+          done
+          # Drop archives that build.zig.zon no longer names, and check that
+          # none is missing.
+          for archive in .zig-cache/p/*.tar.gz; do
+            [ -d "zig-pkg/$(basename "$archive" .tar.gz)" ] || rm "$archive"
+          done
+          for package in zig-pkg/*/; do
+            test -f ".zig-cache/p/$(basename "$package").tar.gz"
+          done
+          ls -l .zig-cache/p
+
       - name: Run unit tests
         run: zig build test
 
