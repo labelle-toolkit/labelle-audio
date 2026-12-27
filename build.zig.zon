@@ -1,7 +1,7 @@
 .{
     .fingerprint = 0xd0a63a2160660441,
     .name = .labelle_audio,
-    .version = "0.7.0",
+    .version = "0.7.1",
     .minimum_zig_version = "0.17.1",
     .dependencies = .{
         // labelle-core supplies the `AudioInterface(Impl)` playback contract.
@@ -30,8 +30,10 @@
         // `src/dr_mp3.h` (`@cImport` is gone in Zig 0.17). Same url+hash as
         // labelle-bgfx, so a build graph with both holds one copy.
         .translate_c = .{
-            .url = "git+https://codeberg.org/ziglang/translate-c?ref=zig-0.17.x#cfac21f3199b2b02ce3fd7db652aa456421fe4ab",
-            .hash = "translate_c-2.0.2-Q_BUWvBNBwDnyehSiuAJmdFcMYHYGA-Jc3KiYdrV2Dqx",
+            // labelle-toolkit's GitHub copy: Codeberg outages stopped builds
+            // (labelle-bgfx#351).
+            .url = "https://github.com/labelle-toolkit/translate-c/archive/c5ce4bc3be9f561ed060446b2ac71d9240f98bf9.tar.gz",
+            .hash = "translate_c-2.0.2-Q_BUWkpOBwDvhCO5FSuzbR31oMvHiyC2t-lnYWxjnKyK",
         },
     },
     .paths = .{
